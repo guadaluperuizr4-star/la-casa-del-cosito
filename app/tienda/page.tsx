@@ -1,9 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useEffect, useState, useSyncExternalStore } from "react";
+import Image from "next/image";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import BrandLogo from "../components/brand-logo";
 import LegalLinks from "../components/legal-links";
+import { catalogProducts } from "../lib/products";
 
 const categories = [
   { name: "Hogar Bonito", icon: "🏡" },
@@ -14,156 +17,100 @@ const categories = [
   { name: "Temporada", icon: "✨" },
 ] as const;
 
-const products = [
-  {
-    name: "Organizador multifuncional de cocina",
-    category: "Hogar Bonito",
-    description: "Todo a la mano para que cocinar se sienta más ligero.",
-    price: "$689 MXN",
-    color: "from-[#e7dfce] via-[#d7c9ad] to-[#b9a889]",
-    form: "shelf",
-  },
-  {
-    name: "Jarrón de barro bruñido",
-    category: "Hogar Bonito",
-    description: "Una pieza serena para flores frescas o ramas del jardín.",
-    price: "$1,280 MXN",
-    color: "from-[#e6d3bf] via-[#d5b99d] to-[#bd9778]",
-    form: "vase",
-  },
-  {
-    name: "Canasto tejido multiuso",
-    category: "Hogar Bonito",
-    description: "Textura natural para guardar lo que hace hogar.",
-    price: "$540 MXN",
-    color: "from-[#e9dfd0] via-[#d8c5a9] to-[#b49a78]",
-    form: "basket",
-  },
-  {
-    name: "Difusor efecto llama",
-    category: "Bienestar",
-    description: "Una luz serena y un aroma suave para bajar el ritmo.",
-    price: "$799 MXN",
-    color: "from-[#ead8c5] via-[#dfc1a7] to-[#c99c7e]",
-    form: "diffuser",
-  },
-  {
-    name: "Rodillo facial de cuarzo",
-    category: "Bienestar",
-    description: "Un pequeño ritual para empezar o cerrar el día.",
-    price: "$429 MXN",
-    color: "from-[#eadeda] via-[#dcc7c3] to-[#bf9e98]",
-    form: "roller",
-  },
-  {
-    name: "Set de bandas de resistencia",
-    category: "Bienestar",
-    description: "Movimiento amable, a tu ritmo y en tu propio espacio.",
-    price: "$369 MXN",
-    color: "from-[#e4e6dc] via-[#c8d0c0] to-[#9da991]",
-    form: "bands",
-  },
-  {
-    name: "Organizador para artículos de bebé",
-    category: "Familia",
-    description: "Pequeños esenciales en su lugar, listos para cada abrazo.",
-    price: "$749 MXN",
-    color: "from-[#e9dfd4] via-[#ddcabb] to-[#c9ad97]",
-    form: "baby",
-  },
-  {
-    name: "Manta suave para recién nacido",
-    category: "Familia",
-    description: "Una capa extra de calma para sus primeros días.",
-    price: "$890 MXN",
-    color: "from-[#eee5d9] via-[#ded2c3] to-[#c5b19e]",
-    form: "blanket",
-  },
-  {
-    name: "Luz nocturna nube",
-    category: "Familia",
-    description: "Una luz tenue para acompañar las noches en casa.",
-    price: "$520 MXN",
-    color: "from-[#e7e2d9] via-[#d5d1c9] to-[#b7b2a7]",
-    form: "cloud",
-  },
-  {
-    name: "Fuente automática para mascotas",
-    category: "Mascotas",
-    description: "Agua fresca siempre lista para quien alegra tus días.",
-    price: "$1,090 MXN",
-    color: "from-[#e5dfce] via-[#d1d1bb] to-[#aeb49e]",
-    form: "fountain",
-  },
-  {
-    name: "Cama acolchada para mascotas",
-    category: "Mascotas",
-    description: "Un rincón mullido para sus siestas favoritas.",
-    price: "$1,250 MXN",
-    color: "from-[#e9ded1] via-[#d7c3b0] to-[#b79c84]",
-    form: "petbed",
-  },
-  {
-    name: "Comedero elevado de cerámica",
-    category: "Mascotas",
-    description: "Un espacio propio para disfrutar cada comida.",
-    price: "$680 MXN",
-    color: "from-[#e4e2d6] via-[#d0d1bf] to-[#adb29c]",
-    form: "bowl",
-  },
-  {
-    name: "Journal de gratitud",
-    category: "Crecimiento Personal",
-    description: "Unas páginas para reconocer todo lo bueno que ya está.",
-    price: "$390 MXN",
-    color: "from-[#e9ddd3] via-[#d9c8bc] to-[#c6ab9a]",
-    form: "journal",
-  },
-  {
-    name: "Cartas para volver a ti",
-    category: "Crecimiento Personal",
-    description: "Preguntas que abren espacio para escucharte mejor.",
-    price: "$460 MXN",
-    color: "from-[#e3dfe9] via-[#cec5d8] to-[#aca0bc]",
-    form: "cards",
-  },
-  {
-    name: "Cuaderno de nuevos comienzos",
-    category: "Crecimiento Personal",
-    description: "Un lugar en blanco para las ideas que quieren florecer.",
-    price: "$320 MXN",
-    color: "from-[#e4e6d9] via-[#cfd6c3] to-[#a8b195]",
-    form: "notebook",
-  },
-  {
-    name: "Guirnalda de luz cálida",
-    category: "Temporada",
-    description: "Una luz suave para celebrar lo cotidiano.",
-    price: "$590 MXN",
-    color: "from-[#eee0d1] via-[#dfc6a9] to-[#c79f7e]",
-    form: "lights",
-  },
-  {
-    name: "Set de adornos naturales",
-    category: "Temporada",
-    description: "Detalles inspirados en la belleza de cada estación.",
-    price: "$480 MXN",
-    color: "from-[#e4e3d4] via-[#ced0b8] to-[#a9ad8e]",
-    form: "ornaments",
-  },
-  {
-    name: "Velas de celebración",
-    category: "Temporada",
-    description: "Un brillo delicado para hacer especial cualquier mesa.",
-    price: "$350 MXN",
-    color: "from-[#eedfd4] via-[#dfc4b5] to-[#c3937e]",
-    form: "candles",
-  },
-] as const;
+function getCategoryFromUrl() {
+  const category = new URLSearchParams(window.location.search).get("categoria");
+  return categories.find((item) => item.name === category)?.name ?? null;
+}
 
-type Product = (typeof products)[number];
+function subscribeToCategoryChanges(onChange: () => void) {
+  window.addEventListener("popstate", onChange);
+  window.addEventListener("store-category-change", onChange);
 
-function ProductArtwork({ form }: { form: Product["form"] }) {
+  return () => {
+    window.removeEventListener("popstate", onChange);
+    window.removeEventListener("store-category-change", onChange);
+  };
+}
+
+function getServerCategory() {
+  return null;
+}
+
+function CategorySearchParamsSync() {
+  const searchParams = useSearchParams();
+  const category = searchParams.get("categoria");
+
+  useEffect(() => {
+    window.dispatchEvent(new Event("store-category-change"));
+  }, [category]);
+
+  return null;
+}
+
+function updateCategoryInUrl(category: string | null) {
+  const url = new URL(window.location.href);
+  if (category) {
+    url.searchParams.set("categoria", category);
+  } else {
+    url.searchParams.delete("categoria");
+  }
+
+  const nextUrl = `${url.pathname}${url.search}${url.hash}`;
+  const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+  if (nextUrl === currentUrl) return;
+
+  window.history.pushState(window.history.state, "", nextUrl);
+  window.dispatchEvent(new Event("store-category-change"));
+}
+
+type ProductArtworkForm =
+  | "shelf"
+  | "vase"
+  | "basket"
+  | "diffuser"
+  | "roller"
+  | "bands"
+  | "baby"
+  | "blanket"
+  | "cloud"
+  | "fountain"
+  | "petbed"
+  | "bowl"
+  | "journal"
+  | "cards"
+  | "notebook"
+  | "lights"
+  | "ornaments"
+  | "candles";
+
+type StoreProduct = {
+  name: string;
+  category: string;
+  description: string;
+  price: string;
+  color: string;
+  slug: string;
+  image: (typeof catalogProducts)[number]["images"][number] | null;
+  artworkForm: ProductArtworkForm | null;
+};
+
+const allProducts: StoreProduct[] = catalogProducts
+  .filter((product) => product.visibleInStore)
+  .map((product) => ({
+    name: product.name,
+    category: product.category,
+    description: product.description,
+    price: `$${product.priceMXN.toLocaleString("es-MX")} MXN`,
+    color: "from-[#dfe3d8] via-[#c8d0c0] to-[#9da991]",
+    slug: product.slug,
+    image:
+      product.images.find((image) => image.src === product.cardImageSrc) ??
+      product.images[0] ??
+      null,
+    artworkForm: null,
+  }));
+
+function ProductArtwork({ form }: { form: ProductArtworkForm }) {
   switch (form) {
     case "shelf":
       return (
@@ -343,10 +290,14 @@ function ProductArtwork({ form }: { form: Product["form"] }) {
 }
 
 export default function Tienda() {
-  const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const activeCategory = useSyncExternalStore(
+    subscribeToCategoryChanges,
+    getCategoryFromUrl,
+    getServerCategory,
+  );
   const [search, setSearch] = useState("");
 
-  const filteredProducts = products.filter((product) => {
+  const filteredProducts = allProducts.filter((product) => {
     const matchesCategory =
       activeCategory === null || product.category === activeCategory;
     const query = search.trim().toLocaleLowerCase("es");
@@ -361,6 +312,9 @@ export default function Tienda() {
 
   return (
     <div className="min-h-screen overflow-hidden bg-[#f7f4ed] text-[#49463f]">
+      <Suspense fallback={null}>
+        <CategorySearchParamsSync />
+      </Suspense>
       <header className="sticky top-0 z-20 border-b border-[#49463f]/10 bg-[#f7f4ed]/95 backdrop-blur">
         <p className="bg-[#59634f] px-4 py-2 text-center text-[10px] font-medium uppercase tracking-[0.2em] text-[#f7f4ed] sm:text-xs">
           Un hogar más tuyo, un cosito a la vez
@@ -430,7 +384,7 @@ export default function Tienda() {
                 </p>
               </div>
               <p className="text-xs uppercase tracking-[0.16em] text-[#49463f]/50">
-                18 hallazgos para vivir bonito
+                {allProducts.length} hallazgos para vivir bonito
               </p>
             </div>
           </div>
@@ -442,7 +396,7 @@ export default function Tienda() {
               <button
                 type="button"
                 aria-pressed={activeCategory === null}
-                onClick={() => setActiveCategory(null)}
+                onClick={() => updateCategoryInUrl(null)}
                 className={`rounded-full border px-4 py-2.5 text-xs transition-colors ${
                   activeCategory === null
                     ? "border-[#59634f] bg-[#59634f] text-white"
@@ -457,8 +411,8 @@ export default function Tienda() {
                   type="button"
                   aria-pressed={activeCategory === category.name}
                   onClick={() =>
-                    setActiveCategory((current) =>
-                      current === category.name ? null : category.name,
+                    updateCategoryInUrl(
+                      activeCategory === category.name ? null : category.name,
                     )
                   }
                   className={`rounded-full border px-4 py-2.5 text-xs transition-colors ${
@@ -515,7 +469,21 @@ export default function Tienda() {
                     <div className="absolute inset-4 rounded-xl border border-white/35" />
                     <div className="absolute -bottom-16 -right-10 h-48 w-48 rounded-full border border-white/25 transition-transform duration-500 group-hover:scale-110" />
                     <div className="absolute -bottom-12 -right-6 h-36 w-36 rounded-full border border-white/25" />
-                    <ProductArtwork form={product.form} />
+                    {product.image ? (
+                      <Image
+                        src={product.image.src}
+                        alt={product.image.alt}
+                        width={product.image.width}
+                        height={product.image.height}
+                        className="relative z-10 h-48 w-48 object-contain transition-transform duration-500 group-hover:scale-105"
+                      />
+                    ) : product.artworkForm ? (
+                      <ProductArtwork form={product.artworkForm} />
+                    ) : (
+                      <span className="relative z-10 px-5 text-center text-xs text-[#49463f]/60">
+                        Fotografía próximamente
+                      </span>
+                    )}
                     <span className="absolute left-6 top-6 rounded-full border border-white/50 bg-[#f7f4ed]/80 px-3 py-1.5 text-[9px] uppercase tracking-[0.16em] text-[#49463f]/65 backdrop-blur-sm">
                       Selección de la casa
                     </span>
@@ -525,13 +493,9 @@ export default function Tienda() {
                   </p>
                   <div className="mt-2 flex items-start justify-between gap-4">
                     <h2 className="font-serif text-2xl transition-colors duration-300 group-hover:text-[#a46f53]">
-                      {product.name === "Difusor efecto llama" ? (
-                        <Link href="/producto/difusor-efecto-llama">
-                          {product.name}
-                        </Link>
-                      ) : (
-                        product.name
-                      )}
+                      <Link href={`/producto/${product.slug}`}>
+                        {product.name}
+                      </Link>
                     </h2>
                     <span className="shrink-0 pt-1 text-sm text-[#49463f]/75">
                       {product.price}
@@ -540,20 +504,20 @@ export default function Tienda() {
                   <p className="mt-2 max-w-sm text-sm leading-6 text-[#49463f]/65">
                     {product.description}
                   </p>
-                  {product.name === "Difusor efecto llama" ? (
-                    <Link
-                      href="/producto/difusor-efecto-llama"
-                      className="mt-4 inline-flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-[#59634f] transition-colors hover:text-[#a46f53]"
-                    >
-                      Ver detalle <span aria-hidden="true">→</span>
-                    </Link>
-                  ) : null}
+                  <Link
+                    href={`/producto/${product.slug}`}
+                    className="mt-4 inline-flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-[#59634f] transition-colors hover:text-[#a46f53]"
+                  >
+                    Ver detalle <span aria-hidden="true">→</span>
+                  </Link>
                 </article>
               ))}
             </div>
           ) : (
             <div className="py-24 text-center">
-              <p className="font-serif text-3xl">No encontramos ese cosito.</p>
+              <p className="font-serif text-3xl">
+                Estamos preparando novedades para ti. ¡Muy pronto encontrarás nuevos cositos aquí!
+              </p>
               <p className="mt-3 text-sm text-[#49463f]/65">
                 Prueba con otra búsqueda o explora todas las categorías.
               </p>
@@ -561,7 +525,7 @@ export default function Tienda() {
                 type="button"
                 onClick={() => {
                   setSearch("");
-                  setActiveCategory(null);
+                  updateCategoryInUrl(null);
                 }}
                 className="mt-6 rounded-full border border-[#49463f]/20 px-5 py-2.5 text-sm transition-colors hover:border-[#b87553] hover:text-[#a46f53]"
               >

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import BrandLogo from "./components/brand-logo";
 import LegalLinks from "./components/legal-links";
 
@@ -372,8 +373,9 @@ export default function Home() {
             </div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {worlds.map((world, index) => (
-                <article
+                <Link
                   key={world.name}
+                  href={`/tienda?categoria=${encodeURIComponent(world.name)}`}
                   id={world.id}
                   className="group relative overflow-hidden rounded-2xl border border-[#49463f]/10 bg-[#f7f4ed] p-7 transition-all duration-300 hover:-translate-y-1 hover:border-[#b87553]/35 hover:shadow-[0_16px_40px_-24px_rgba(73,70,63,0.35)] sm:p-8"
                 >
@@ -388,7 +390,7 @@ export default function Home() {
                     {world.description}
                   </p>
                   <div className="mt-7 h-px w-10 bg-[#b87553]/55 transition-all duration-300 group-hover:w-16" />
-                </article>
+                </Link>
               ))}
             </div>
           </div>
